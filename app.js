@@ -27,54 +27,83 @@ document.addEventListener('DOMContentLoaded', () => {
         chatIds: new Set()
     };
 
-    // Auto-limpieza de frases aprendidas en localStorage
-    if (state.learnedPhrases && typeof state.learnedPhrases === 'object') {
-        let cleanedPhrases = false;
-        if (!Array.isArray(state.learnedPhrases.problemas)) {
-            state.learnedPhrases.problemas = [];
-            cleanedPhrases = true;
-        }
+    // Auto-limpieza y corrección ortográfica de frases aprendidas en localStorage
+    const PROBLEM_FRAGMENT_REGEX = /^(\b(deco|ping|acce|cali|corr|cana|lenti|lentitu|lentitud|cober|sin|sin se|sin fic|sin ip|sin ser|sin servi|no lleg|llega a|repeti|repetidor|repetidor sin|problema|acceso|problema de acceso a|problema con puerto)\b|\w{1,5})$/i;
+
+    function sanitizeLearnedPhrases(phrasesObj) {
+        if (!phrasesObj || typeof phrasesObj !== 'object') return false;
+        let changed = false;
+
         ['descartes', 'soluciones', 'problemas'].forEach(cat => {
-            if (Array.isArray(state.learnedPhrases[cat])) {
-                const prev = state.learnedPhrases[cat].slice();
-                state.learnedPhrases[cat] = state.learnedPhrases[cat]
-                    .map(p => {
-                        if (typeof p !== 'string') return '';
-                        let s = p.replace(/^(INT|TEL|IPTV|CABLE)\s*-\s*/i, '').trim();
-                        s = s.replace(/^Sse\b/i, 'Se').trim();
-                        s = s.replace(/^Er\s+intento\b/i, '1er intento');
-                        s = s.replace(/^Do\s+intento\b/i, '2do intento');
-                        s = s.replace(/^33er\s+intento\b/i, '3er intento');
-                        return s;
-                    })
-                    .filter(p => p && !/^sse\s+/i.test(p));
+            if (!Array.isArray(phrasesObj[cat])) {
+                phrasesObj[cat] = [];
+                changed = true;
+            }
+            const prev = phrasesObj[cat].slice();
 
-                const seen = new Set();
-                state.learnedPhrases[cat] = state.learnedPhrases[cat].filter(p => {
-                    const norm = p.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-                    if (seen.has(norm)) return false;
-                    seen.add(norm);
-                    let inBase = false;
+            const cleanedList = phrasesObj[cat]
+                .map(p => {
+                    if (typeof p !== 'string') return '';
+                    let s = p.replace(/^(INT|TEL|IPTV|CABLE)\s*-\s*/i, '').replace(/\s+/g, ' ').trim();
+                    if (!s) return '';
+
                     if (cat === 'problemas') {
-                        const allBase = Object.values(BO_DATASET?.problemsByService || {}).flat();
-                        inBase = allBase.some(b => b.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim() === norm);
-                    } else {
-                        inBase = ((BO_DATASET?.predictiveCorpus && BO_DATASET.predictiveCorpus[cat]) || [])
-                            .some(b => b.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim() === norm);
+                        s = s.replace(/[\}\]\;]+$/, '').trim().toUpperCase();
+                        if (
+                            s.length < 6 ||
+                            PROBLEM_FRAGMENT_REGEX.test(s) ||
+                            s.endsWith(' V') ||
+                            s.endsWith(' A') ||
+                            s.endsWith(' COBERTU') ||
+                            s.endsWith(' INTE')
+                        ) {
+                            return '';
+                        }
+                        return s;
                     }
-                    return !inBase;
-                });
 
-                if (JSON.stringify(prev) !== JSON.stringify(state.learnedPhrases[cat])) {
-                    cleanedPhrases = true;
-                }
+                    s = s.replace(/^Sse\b/i, 'Se').trim();
+                    s = s.replace(/^Er\s+intento\b/i, '1er intento');
+                    s = s.replace(/^Do\s+intento\b/i, '2do intento');
+                    s = s.replace(/^33er\s+intento\b/i, '3er intento');
+                    if (/^sse\s+/i.test(s) || s.length < 6) return '';
+
+                    if (typeof window.autoCorrectText === 'function') {
+                        s = window.autoCorrectText(s, false).trim();
+                    }
+                    return s;
+                })
+                .filter(Boolean);
+
+            const seen = new Set();
+            const baseList = cat === 'problemas'
+                ? Object.values(BO_DATASET?.problemsByService || {}).flat()
+                : ((BO_DATASET?.predictiveCorpus && BO_DATASET.predictiveCorpus[cat]) || []);
+            const baseNormSet = new Set(
+                baseList.map(b => String(b).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim())
+            );
+
+            phrasesObj[cat] = cleanedList.filter(p => {
+                const norm = p.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+                if (seen.has(norm) || baseNormSet.has(norm)) return false;
+                seen.add(norm);
+                return true;
+            });
+
+            if (JSON.stringify(prev) !== JSON.stringify(phrasesObj[cat])) {
+                changed = true;
             }
         });
-        if (cleanedPhrases) {
-            try {
-                localStorage.setItem('bo_learned_phrases', JSON.stringify(state.learnedPhrases));
-            } catch (e) { }
-        }
+
+        return changed;
+    }
+
+    window.sanitizeLearnedPhrases = sanitizeLearnedPhrases;
+
+    if (sanitizeLearnedPhrases(state.learnedPhrases)) {
+        try {
+            localStorage.setItem('bo_learned_phrases', JSON.stringify(state.learnedPhrases));
+        } catch (e) { }
     }
 
     // Plantillas personalizadas por defecto si está vacío
@@ -367,7 +396,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnChangelog = document.getElementById('btnChangelog');
     const changelogModal = document.getElementById('changelogModal');
     const changelogModalClose = document.getElementById('changelogModalClose');
-    const APP_VERSION = '2.8.3';
+    const APP_VERSION = '2.9';
 
     if (btnChangelog && changelogModal) {
         btnChangelog.addEventListener('click', () => {
