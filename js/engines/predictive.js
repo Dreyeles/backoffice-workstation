@@ -272,12 +272,15 @@ window.BO_MODULES = window.BO_MODULES || {};
             return scored.slice(0, 8).map(s => s.phrase);
         }
 
-        function setupInputPredictor(inputEl, ghostEl, dropdownEl, category, isMultiline = false) {
+        function setupInputPredictor(inputEl, ghostEl, dropdownEl, category, isMultiline = false, previewOnNavigate = false) {
             if (!inputEl || !ghostEl || !dropdownEl) return;
 
             let activeIndex = -1;
             let currentMatches = [];
             let currentGhostSuffix = '';
+            let isApplyingSuggestion = false;
+            let preNavValue = null;
+            let preNavCursor = 0;
 
             const syncGhostStyles = () => {
                 const computed = window.getComputedStyle(inputEl);
@@ -442,7 +445,22 @@ window.BO_MODULES = window.BO_MODULES || {};
                 dropdownEl.classList.add('is-open');
             };
 
-            const updateSelection = () => {
+            const previewSuggestionInInput = (fullPhrase) => {
+                if (!fullPhrase) return;
+                const ctx = getSegmentContext();
+                let leading = ctx.leadingPrefix;
+                if (ctx.beforeSegment && /[,\;\|]$/.test(ctx.beforeSegment) && !leading) {
+                    leading = ' ';
+                }
+                const newSegment = leading + fullPhrase;
+                inputEl.value = ctx.beforeSegment + newSegment + ctx.afterSegment;
+                const newCursorPos = ctx.beforeSegment.length + newSegment.length;
+                inputEl.setSelectionRange(newCursorPos, newCursorPos);
+                clearGhost();
+                renderGeneratorPreviews();
+            };
+
+            const updateSelection = (fromKeyboard = false) => {
                 const items = dropdownEl.querySelectorAll('.predictive-item');
                 items.forEach((it, idx) => {
                     if (idx === activeIndex) {
@@ -452,10 +470,14 @@ window.BO_MODULES = window.BO_MODULES || {};
                         it.classList.remove('is-selected');
                     }
                 });
+                if (fromKeyboard && previewOnNavigate && activeIndex >= 0 && currentMatches[activeIndex]) {
+                    previewSuggestionInInput(currentMatches[activeIndex]);
+                }
             };
 
             const applySuggestion = (fullPhrase) => {
                 if (!fullPhrase) return;
+                preNavValue = null;
 
                 const ctx = getSegmentContext();
                 let leading = ctx.leadingPrefix;
@@ -476,11 +498,18 @@ window.BO_MODULES = window.BO_MODULES || {};
                 clearGhost();
                 closeDropdown();
                 renderGeneratorPreviews();
-                inputEl.dispatchEvent(new Event('input', { bubbles: true }));
-                inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+                isApplyingSuggestion = true;
+                try {
+                    inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+                    inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+                } finally {
+                    isApplyingSuggestion = false;
+                }
             };
 
             const handleInputEvent = () => {
+                if (isApplyingSuggestion) return;
+                preNavValue = null;
                 syncGhostStyles();
                 const ctx = getSegmentContext();
                 const prefix = ctx.prefix;
@@ -536,13 +565,21 @@ window.BO_MODULES = window.BO_MODULES || {};
                 if (isOpen) {
                     if (e.key === 'ArrowDown') {
                         e.preventDefault();
+                        if (previewOnNavigate && preNavValue === null) {
+                            preNavValue = inputEl.value;
+                            preNavCursor = typeof inputEl.selectionStart === 'number' ? inputEl.selectionStart : inputEl.value.length;
+                        }
                         activeIndex = (activeIndex + 1) % currentMatches.length;
-                        updateSelection();
+                        updateSelection(true);
                         return;
                     } else if (e.key === 'ArrowUp') {
                         e.preventDefault();
+                        if (previewOnNavigate && preNavValue === null) {
+                            preNavValue = inputEl.value;
+                            preNavCursor = typeof inputEl.selectionStart === 'number' ? inputEl.selectionStart : inputEl.value.length;
+                        }
                         activeIndex = (activeIndex - 1 + currentMatches.length) % currentMatches.length;
-                        updateSelection();
+                        updateSelection(true);
                         return;
                     } else if (e.key === 'Enter') {
                         if (activeIndex >= 0 && currentMatches[activeIndex]) {
@@ -552,6 +589,12 @@ window.BO_MODULES = window.BO_MODULES || {};
                         }
                     } else if (e.key === 'Escape') {
                         e.preventDefault();
+                        if (previewOnNavigate && preNavValue !== null) {
+                            inputEl.value = preNavValue;
+                            inputEl.setSelectionRange(preNavCursor, preNavCursor);
+                            preNavValue = null;
+                            renderGeneratorPreviews();
+                        }
                         closeDropdown();
                         clearGhost();
                         return;
@@ -560,10 +603,9 @@ window.BO_MODULES = window.BO_MODULES || {};
             });
 
             inputEl.addEventListener('blur', () => {
-                setTimeout(() => {
-                    closeDropdown();
-                    clearGhost();
-                }, 200);
+                preNavValue = null;
+                closeDropdown();
+                clearGhost();
             });
 
             inputEl.addEventListener('click', () => {
@@ -577,7 +619,8 @@ window.BO_MODULES = window.BO_MODULES || {};
             document.getElementById('ghostGenSolucion'),
             document.getElementById('dropdownGenSolucion'),
             'soluciones',
-            false
+            false,
+            true
         );
 
         setupInputPredictor(

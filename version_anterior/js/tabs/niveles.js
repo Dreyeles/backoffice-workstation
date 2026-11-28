@@ -439,6 +439,7 @@ window.BO_MODULES = window.BO_MODULES || {};
                         if (elements.incSmartPaste) {
                             elements.incSmartPaste.value = text;
                         }
+                        syncLevelsGuideVisibility();
                         const recognized = applySmartHfcBlock(text);
                         if (!recognized) {
                             showToast('Texto pegado en el recuadro', 'info');
@@ -623,6 +624,7 @@ window.BO_MODULES = window.BO_MODULES || {};
                         if (elements.ftthSmartPaste) {
                             elements.ftthSmartPaste.value = text;
                         }
+                        syncLevelsGuideVisibility();
                         const recognized = applySmartFtthBlock(text);
                         if (!recognized) {
                             showToast('Texto pegado en el recuadro', 'info');
@@ -733,6 +735,61 @@ window.BO_MODULES = window.BO_MODULES || {};
             }
         };
 
+        // Guía de Niveles Desplegable (Flyer N° 34-BO): plegada si está vacío, desplegada al pegar datos
+        const btnToggleLevelsGuide = document.getElementById('btnToggleLevelsGuide');
+        const levelsGuidePanel = document.getElementById('levelsGuidePanel');
+        const levelsGuideArrow = document.getElementById('levelsGuideArrow');
+
+        function setLevelsGuideOpen(isOpen) {
+            if (!levelsGuidePanel) return;
+            levelsGuidePanel.style.display = isOpen ? 'block' : 'none';
+            if (levelsGuideArrow) levelsGuideArrow.textContent = isOpen ? '▲' : '▼';
+        }
+
+        function hasValidatorInputs() {
+            const isFtthActive = elements.hygeiaFtthPanel && elements.hygeiaFtthPanel.style.display !== 'none';
+            if (isFtthActive) {
+                return Boolean(
+                    (elements.ftthSmartPaste && elements.ftthSmartPaste.value.trim()) ||
+                    (elements.ftthInputTx && elements.ftthInputTx.value.trim()) ||
+                    (elements.ftthInputRx && elements.ftthInputRx.value.trim())
+                );
+            }
+            return Boolean(
+                (elements.incSmartPaste && elements.incSmartPaste.value.trim()) ||
+                (elements.incInputDwsPot && elements.incInputDwsPot.value.trim()) ||
+                (elements.incInputUsPot && elements.incInputUsPot.value.trim()) ||
+                (elements.incInputDwsSnr && elements.incInputDwsSnr.value.trim()) ||
+                (elements.incInputUsSnr && elements.incInputUsSnr.value.trim())
+            );
+        }
+
+        function syncLevelsGuideVisibility() {
+            setLevelsGuideOpen(hasValidatorInputs());
+        }
+
+        if (btnToggleLevelsGuide && levelsGuidePanel) {
+            btnToggleLevelsGuide.addEventListener('click', () => {
+                const currentlyOpen = levelsGuidePanel.style.display !== 'none';
+                setLevelsGuideOpen(!currentlyOpen);
+            });
+        }
+
+        [
+            elements.incSmartPaste,
+            elements.incInputDwsPot,
+            elements.incInputUsPot,
+            elements.incInputDwsSnr,
+            elements.incInputUsSnr,
+            elements.ftthSmartPaste,
+            elements.ftthInputTx,
+            elements.ftthInputRx
+        ].forEach(el => {
+            if (!el) return;
+            el.addEventListener('input', syncLevelsGuideVisibility);
+            el.addEventListener('paste', () => setTimeout(syncLevelsGuideVisibility, 30));
+        });
+
         // Switch HFC vs FTTH
         if (elements.btnTechHfc && elements.btnTechFtth) {
             elements.btnTechHfc.addEventListener('click', () => {
@@ -740,6 +797,7 @@ window.BO_MODULES = window.BO_MODULES || {};
                 elements.btnTechFtth.classList.remove('active');
                 if (elements.hygeiaHfcPanel) elements.hygeiaHfcPanel.style.display = 'block';
                 if (elements.hygeiaFtthPanel) elements.hygeiaFtthPanel.style.display = 'none';
+                syncLevelsGuideVisibility();
             });
 
             elements.btnTechFtth.addEventListener('click', () => {
@@ -747,6 +805,7 @@ window.BO_MODULES = window.BO_MODULES || {};
                 elements.btnTechHfc.classList.remove('active');
                 if (elements.hygeiaHfcPanel) elements.hygeiaHfcPanel.style.display = 'none';
                 if (elements.hygeiaFtthPanel) elements.hygeiaFtthPanel.style.display = 'block';
+                syncLevelsGuideVisibility();
             });
         }
 
@@ -786,6 +845,7 @@ window.BO_MODULES = window.BO_MODULES || {};
                 if (elements.ftthInputRx) elements.ftthInputRx.value = '';
                 runIncognitoValidation();
                 runFtthValidation();
+                syncLevelsGuideVisibility();
                 showToast('Validador de niveles limpiado');
             });
         }

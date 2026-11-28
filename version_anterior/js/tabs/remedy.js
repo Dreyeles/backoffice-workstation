@@ -26,7 +26,6 @@ window.BO_MODULES = window.BO_MODULES || {};
     const customRemedyModalClose = document.getElementById('customRemedyModalClose');
     const customRemedyModalTitle = document.getElementById('customRemedyModalTitle');
     const customRemedyEditId = document.getElementById('customRemedyEditId');
-    const customRemedyIcon = document.getElementById('customRemedyIcon');
     const customRemedyName = document.getElementById('customRemedyName');
     const customRemedyFallaTitle = document.getElementById('customRemedyFallaTitle');
     const customRemedyDesc = document.getElementById('customRemedyDesc');
@@ -41,10 +40,8 @@ window.BO_MODULES = window.BO_MODULES || {};
     const remedyRedCustomerId = document.getElementById('remedyRedCustomerId');
     const remedyRedMac = document.getElementById('remedyRedMac');
     const remedyRedIp = document.getElementById('remedyRedIp');
-    const remedyRedCmtsOlt = document.getElementById('remedyRedCmtsOlt');
     const remedyRedPaginas = document.getElementById('remedyRedPaginas');
     const remedyRedRedExterna = document.getElementById('remedyRedRedExterna');
-    const remedyRedPlano = document.getElementById('remedyRedPlano');
     const remedyRedDescartes = document.getElementById('remedyRedDescartes');
 
     // Campos RED - IPTV (CANALES A RED)
@@ -249,9 +246,9 @@ window.BO_MODULES = window.BO_MODULES || {};
 
         const isIptv = isIptvActive();
         const isTelefonia = isTelefoniaActive();
-        let redLabel = '🌐 Páginas Web / Apps';
-        if (isTelefonia) redLabel = '📞 Telefonía a RED';
-        else if (isIptv) redLabel = '📺 Canales a RED';
+        let redLabel = 'Páginas Web / Apps';
+        if (isTelefonia) redLabel = 'Telefonía a RED';
+        else if (isIptv) redLabel = 'Canales a RED';
 
         // Tab 1: RED
         const isRedActive = remedyActiveMode === 'red';
@@ -271,7 +268,7 @@ window.BO_MODULES = window.BO_MODULES || {};
         btnGen.id = 'btnRemedyTabGeneral';
         btnGen.className = isGenActive ? 'btn btn-sm btn-primary' : 'btn btn-sm';
         btnGen.style.cssText = `font-size:0.82rem; font-weight:bold; display:flex; align-items:center; gap:0.4rem; cursor:pointer; ${isGenActive ? 'background:var(--primary); color:#fff; border-color:var(--primary);' : 'background:transparent; border:1px solid var(--border-color); color:var(--text-muted);'}`;
-        btnGen.innerHTML = '⚙️ Problemas de Provisión';
+        btnGen.innerHTML = 'Problemas de Provisión';
         btnGen.addEventListener('click', () => setRemedyTab('general'));
         remedyTabsContainer.appendChild(btnGen);
 
@@ -282,7 +279,7 @@ window.BO_MODULES = window.BO_MODULES || {};
             btnCustom.type = 'button';
             btnCustom.className = isCustomActive ? 'btn btn-sm btn-primary' : 'btn btn-sm';
             btnCustom.style.cssText = `font-size:0.82rem; font-weight:bold; display:flex; align-items:center; gap:0.4rem; cursor:pointer; ${isCustomActive ? 'background:var(--primary); color:#fff; border-color:var(--primary);' : 'background:transparent; border:1px solid var(--border-color); color:var(--text-muted);'}`;
-            btnCustom.innerHTML = `${view.icon || '🛠️'} ${view.name}`;
+            btnCustom.textContent = view.name;
             btnCustom.title = view.desc || view.name;
             btnCustom.addEventListener('click', () => setRemedyTab('custom_' + view.id));
             remedyTabsContainer.appendChild(btnCustom);
@@ -405,8 +402,6 @@ window.BO_MODULES = window.BO_MODULES || {};
                 const ip = remedyRedIp?.value.trim() || '[IP Pública(Cuál es mi IP)]';
                 const paginas = remedyRedPaginas?.value.trim() || '[Páginas/Apps que no accede]';
                 const redExterna = remedyRedRedExterna?.value.trim() || '[Desde que red puede acceder]';
-                const cmtsOlt = remedyRedCmtsOlt?.value.trim() || '[CMTS/OLT]';
-                const plano = remedyRedPlano?.value.trim() || '[Plano]';
                 const descartes = remedyRedDescartes?.value.trim() || (elements.genDescartes?.value.trim() || '[Descartes o descripción detallada]');
 
                 let text = `FALLA: BLOQUEO DE PÁGINAS WEB / APPS\n\n`;
@@ -417,8 +412,6 @@ window.BO_MODULES = window.BO_MODULES || {};
                 text += `   • IP PÚBLICA: ${ip}\n`;
                 text += `   • PÁGINAS / APPS: ${paginas}\n`;
                 text += `   • RED EXTERNA: ${redExterna}\n`;
-                text += `   • CMTS / OLT: ${cmtsOlt}\n`;
-                text += `   • PLANO: ${plano}\n`;
                 text += `   • DESCARTES: ${descartes}\n`;
                 if (remedyImagesList.length > 0) {
                     text += `\n[${remedyImagesList.length} imagen(es) adjunta(s)]`;
@@ -565,8 +558,6 @@ window.BO_MODULES = window.BO_MODULES || {};
             const ip = remedyRedIp?.value.trim() || '—';
             const paginas = remedyRedPaginas?.value.trim() || '—';
             const redExterna = remedyRedRedExterna?.value.trim() || '—';
-            const cmtsOlt = remedyRedCmtsOlt?.value.trim() || '—';
-            const plano = remedyRedPlano?.value.trim() || '—';
             const descartes = remedyRedDescartes?.value.trim() || (elements.genDescartes?.value.trim() || '—');
 
             let html = `
@@ -580,8 +571,6 @@ window.BO_MODULES = window.BO_MODULES || {};
                         <li style="margin-bottom: 4px;"><strong>IP PÚBLICA:</strong> ${ip}</li>
                         <li style="margin-bottom: 4px;"><strong>PÁGINAS / APPS:</strong> ${paginas}</li>
                         <li style="margin-bottom: 4px;"><strong>RED EXTERNA:</strong> ${redExterna}</li>
-                        <li style="margin-bottom: 4px;"><strong>CMTS / OLT:</strong> ${cmtsOlt}</li>
-                        <li style="margin-bottom: 4px;"><strong>PLANO:</strong> ${plano}</li>
                         <li style="margin-bottom: 4px;"><strong>DESCARTES:</strong> ${descartes}</li>
                     </ul>
                     ${renderImagesHtml()}
@@ -705,10 +694,8 @@ window.BO_MODULES = window.BO_MODULES || {};
         if (remedyRedCustomerId) remedyRedCustomerId.value = '';
         if (remedyRedMac) remedyRedMac.value = '';
         if (remedyRedIp) remedyRedIp.value = '';
-        if (remedyRedCmtsOlt) remedyRedCmtsOlt.value = '';
         if (remedyRedPaginas) remedyRedPaginas.value = '';
         if (remedyRedRedExterna) remedyRedRedExterna.value = '';
-        if (remedyRedPlano) remedyRedPlano.value = '';
         if (remedyRedDescartes) remedyRedDescartes.value = '';
 
         if (remedyIptvContacto) remedyIptvContacto.value = '';
@@ -771,8 +758,8 @@ window.BO_MODULES = window.BO_MODULES || {};
     // Listeners for all inputs to update live preview
     [
         remedyRedContacto, remedyRedTelefono, remedyRedCustomerId, remedyRedMac,
-        remedyRedIp, remedyRedCmtsOlt, remedyRedPaginas, remedyRedRedExterna,
-        remedyRedPlano, remedyRedDescartes,
+        remedyRedIp, remedyRedPaginas, remedyRedRedExterna,
+        remedyRedDescartes,
         remedyIptvContacto, remedyIptvTelefono, remedyIptvCustomerId, remedyIptvPlano,
         remedyIptvCantDecos, remedyIptvSerieDecos, remedyIptvCanales, remedyIptvGrilla,
         remedyIptvDescartes,
@@ -947,8 +934,6 @@ window.BO_MODULES = window.BO_MODULES || {};
                     const ip = remedyRedIp?.value.trim() || '[IP Pública(Cuál es mi IP)]';
                     const paginas = remedyRedPaginas?.value.trim() || '[Páginas/Apps que no accede]';
                     const redExterna = remedyRedRedExterna?.value.trim() || '[Desde que red puede acceder]';
-                    const cmtsOlt = remedyRedCmtsOlt?.value.trim() || '[CMTS/OLT]';
-                    const plano = remedyRedPlano?.value.trim() || '[Plano]';
                     const descartes = remedyRedDescartes?.value.trim() || (elements.genDescartes?.value.trim() || '[Descartes técnicos]');
 
                     htmlContent = `<div style="font-family: Calibri, Arial, sans-serif; font-size: 11pt; color: #1f2937; line-height: 1.5;">`;
@@ -961,8 +946,6 @@ window.BO_MODULES = window.BO_MODULES || {};
                     htmlContent += `<li><strong>IP PÚBLICA:</strong> ${ip}</li>`;
                     htmlContent += `<li><strong>PÁGINAS / APPS:</strong> ${paginas}</li>`;
                     htmlContent += `<li><strong>RED EXTERNA:</strong> ${redExterna}</li>`;
-                    htmlContent += `<li><strong>CMTS / OLT:</strong> ${cmtsOlt}</li>`;
-                    htmlContent += `<li><strong>PLANO:</strong> ${plano}</li>`;
                     htmlContent += `<li><strong>DESCARTES:</strong> ${descartes}</li>`;
                     htmlContent += `</ul>`;
                     htmlContent += renderImagesWordHtml();
@@ -1013,7 +996,7 @@ window.BO_MODULES = window.BO_MODULES || {};
     // Action: Export to PDF with Printable Layout
     if (btnExportRemedyPdf) {
         btnExportRemedyPdf.addEventListener('click', () => {
-            let docTitle = 'Remedy_Incidencia';
+            let docTitle = 'FALLA: Incidencia';
             let bodyContent = '';
             const isIptv = isIptvActive();
             const isTelefonia = isTelefoniaActive();
@@ -1032,7 +1015,7 @@ window.BO_MODULES = window.BO_MODULES || {};
                 const customView = (state.customRemedyViews || []).find(v => v.id === viewId);
                 if (customView) {
                     const falla = customView.fallaTitle || customView.name || 'INCIDENCIA TÉCNICA';
-                    docTitle = `Remedy_${(customView.name || 'Custom').replace(/\s+/g, '_')}`;
+                    docTitle = `FALLA: ${falla}`;
                     let listItems = '';
                     (customView.fields || []).forEach(f => {
                         const el = document.getElementById(`remedy_custom_input_${f.id}`);
@@ -1060,7 +1043,7 @@ window.BO_MODULES = window.BO_MODULES || {};
                     const problema = remedyTelProblema?.value.trim() || (elements.genProblema?.value.trim() || 'N/A');
                     const descartes = remedyTelDescartes?.value.trim() || (elements.genDescartes?.value.trim() || 'N/A');
 
-                    docTitle = `Remedy_TELEFONIA_RED_${customerId}_${contacto.replace(/\s+/g, '_')}`;
+                    docTitle = `FALLA: TELEFONÍA A RED - ${customerId}_${contacto.replace(/\s+/g, '_')}`;
 
                     bodyContent = `
                         <div class="falla-title"><strong>FALLA:</strong> TELEFONÍA A RED</div>
@@ -1089,7 +1072,7 @@ window.BO_MODULES = window.BO_MODULES || {};
                     const grilla = remedyIptvGrilla?.value.trim() || 'N/A';
                     const descartes = remedyIptvDescartes?.value.trim() || (elements.genDescartes?.value.trim() || 'N/A');
 
-                    docTitle = `Remedy_IPTV_Canales_${customerId}_${contacto.replace(/\s+/g, '_')}`;
+                    docTitle = `FALLA: CANALES A RED / IPTV - ${customerId}_${contacto.replace(/\s+/g, '_')}`;
 
                     bodyContent = `
                         <div class="falla-title"><strong>FALLA:</strong> CANALES A RED / IPTV</div>
@@ -1114,11 +1097,9 @@ window.BO_MODULES = window.BO_MODULES || {};
                     const ip = remedyRedIp?.value.trim() || 'N/A';
                     const paginas = remedyRedPaginas?.value.trim() || 'N/A';
                     const redExterna = remedyRedRedExterna?.value.trim() || 'N/A';
-                    const cmtsOlt = remedyRedCmtsOlt?.value.trim() || 'N/A';
-                    const plano = remedyRedPlano?.value.trim() || 'N/A';
                     const descartes = remedyRedDescartes?.value.trim() || (elements.genDescartes?.value.trim() || 'N/A');
 
-                    docTitle = `Remedy_RED_${customerId}_${contacto.replace(/\s+/g, '_')}`;
+                    docTitle = `FALLA: BLOQUEO DE PÁGINAS WEB / APPS - ${customerId}_${contacto.replace(/\s+/g, '_')}`;
 
                     bodyContent = `
                         <div class="falla-title"><strong>FALLA:</strong> BLOQUEO DE PÁGINAS WEB / APPS</div>
@@ -1130,8 +1111,6 @@ window.BO_MODULES = window.BO_MODULES || {};
                             <li><strong>IP PÚBLICA:</strong> ${ip}</li>
                             <li><strong>PÁGINAS / APPS:</strong> ${paginas}</li>
                             <li><strong>RED EXTERNA:</strong> ${redExterna}</li>
-                            <li><strong>CMTS / OLT:</strong> ${cmtsOlt}</li>
-                            <li><strong>PLANO:</strong> ${plano}</li>
                             <li><strong>DESCARTES:</strong> ${descartes}</li>
                         </ul>
                         ${renderImagesPdfHtml()}
@@ -1144,7 +1123,7 @@ window.BO_MODULES = window.BO_MODULES || {};
                 const cliente = remedyInputCliente?.value.trim() || 'N/A';
                 const detalle = remedyInputDetalle?.value.trim() || '';
 
-                docTitle = `Remedy_${id}_${cliente.replace(/\s+/g, '_')}`;
+                docTitle = `FALLA: ${falla} - ${id}_${cliente.replace(/\s+/g, '_')}`;
 
                 bodyContent = `
                     <div class="falla-title"><strong>FALLA:</strong> ${falla}</div>
@@ -1230,10 +1209,14 @@ window.BO_MODULES = window.BO_MODULES || {};
             iframeDoc.write(html);
             iframeDoc.close();
 
+            const prevDocTitle = document.title;
+            document.title = docTitle;
+
             setTimeout(() => {
                 printIframe.contentWindow.focus();
                 printIframe.contentWindow.print();
                 setTimeout(() => {
+                    document.title = prevDocTitle;
                     if (printIframe.parentNode) {
                         document.body.removeChild(printIframe);
                     }
@@ -1310,7 +1293,6 @@ window.BO_MODULES = window.BO_MODULES || {};
         if (viewToEdit) {
             if (customRemedyModalTitle) customRemedyModalTitle.textContent = `✏️ Editar Vista: ${viewToEdit.name}`;
             if (customRemedyEditId) customRemedyEditId.value = viewToEdit.id;
-            if (customRemedyIcon) customRemedyIcon.value = viewToEdit.icon || '🛠️';
             if (customRemedyName) customRemedyName.value = viewToEdit.name || '';
             if (customRemedyFallaTitle) customRemedyFallaTitle.value = viewToEdit.fallaTitle || '';
             if (customRemedyDesc) customRemedyDesc.value = viewToEdit.desc || '';
@@ -1322,7 +1304,6 @@ window.BO_MODULES = window.BO_MODULES || {};
         } else {
             if (customRemedyModalTitle) customRemedyModalTitle.textContent = '⚙️ Diseñador de Vista Remedy Personalizada';
             if (customRemedyEditId) customRemedyEditId.value = '';
-            if (customRemedyIcon) customRemedyIcon.value = '🛠️';
             if (customRemedyName) customRemedyName.value = '';
             if (customRemedyFallaTitle) customRemedyFallaTitle.value = '';
             if (customRemedyDesc) customRemedyDesc.value = '';
@@ -1379,7 +1360,6 @@ window.BO_MODULES = window.BO_MODULES || {};
             const presetKey = btn.getAttribute('data-preset');
             const preset = DEFAULT_REMEDY_PRESETS[presetKey];
             if (preset) {
-                if (customRemedyIcon) customRemedyIcon.value = preset.icon || '🛠️';
                 if (customRemedyName) customRemedyName.value = preset.name || '';
                 if (customRemedyFallaTitle) customRemedyFallaTitle.value = preset.fallaTitle || '';
                 if (customRemedyDesc) customRemedyDesc.value = preset.desc || '';
@@ -1401,7 +1381,6 @@ window.BO_MODULES = window.BO_MODULES || {};
         btnSaveCustomRemedyView.addEventListener('click', () => {
             const name = (customRemedyName?.value || '').trim();
             const fallaTitle = (customRemedyFallaTitle?.value || '').trim();
-            const icon = (customRemedyIcon?.value || '🛠️').trim() || '🛠️';
             const desc = (customRemedyDesc?.value || '').trim();
             const editId = customRemedyEditId?.value || '';
 
@@ -1442,13 +1421,13 @@ window.BO_MODULES = window.BO_MODULES || {};
             if (editId) {
                 const idx = (state.customRemedyViews || []).findIndex(v => v.id === editId);
                 if (idx >= 0) {
-                    state.customRemedyViews[idx] = { id: editId, name, icon, fallaTitle, desc, fields };
+                    state.customRemedyViews[idx] = { id: editId, name, fallaTitle, desc, fields };
                 } else {
-                    state.customRemedyViews.push({ id: editId, name, icon, fallaTitle, desc, fields });
+                    state.customRemedyViews.push({ id: editId, name, fallaTitle, desc, fields });
                 }
             } else {
                 viewId = 'view_' + Date.now();
-                state.customRemedyViews.push({ id: viewId, name, icon, fallaTitle, desc, fields });
+                state.customRemedyViews.push({ id: viewId, name, fallaTitle, desc, fields });
             }
 
             saveCustomRemedyViews();

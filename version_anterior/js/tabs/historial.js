@@ -242,6 +242,9 @@ window.BO_MODULES = window.BO_MODULES || {};
                         soluciones: Array.from(new Set([...(state.learnedPhrases?.soluciones || []), ...(data.learnedPhrases.soluciones || [])])),
                         problemas: Array.from(new Set([...(state.learnedPhrases?.problemas || []), ...(data.learnedPhrases.problemas || [])]))
                     };
+                    if (typeof window.sanitizeLearnedPhrases === 'function') {
+                        window.sanitizeLearnedPhrases(state.learnedPhrases);
+                    }
                     localStorage.setItem('bo_learned_phrases', JSON.stringify(state.learnedPhrases));
                     countMsgs.push(`frases predictivas`);
                 }

@@ -952,6 +952,7 @@ ${contactLines}`;
             const btnToggleProblema = document.getElementById('btnToggleProblemaDropdown');
             const problemaWrapper = document.getElementById('problemaWrapper');
             let currentFocus = -1;
+            let preNavValue = null;
 
             if (problemaDropdown) {
                 problemaDropdown.addEventListener('mousedown', (e) => {
@@ -961,6 +962,7 @@ ${contactLines}`;
 
             if (elements.genProblema) {
                 elements.genProblema.addEventListener('input', (e) => {
+                    preNavValue = null;
                     e.target.classList.remove('input-invalid');
                     const query = (e.target.value || '').toLowerCase().trim();
                     const filtered = query
@@ -989,6 +991,7 @@ ${contactLines}`;
                 });
 
                 elements.genProblema.addEventListener('focus', () => {
+                    preNavValue = null;
                     const query = (elements.genProblema.value || '').toLowerCase().trim();
                     const filtered = query
                         ? currentProblemList.filter(p => p.toLowerCase().includes(query))
@@ -1011,16 +1014,19 @@ ${contactLines}`;
                             problemaDropdown.classList.add('open');
                         }
                         if (options && options.length > 0) {
+                            if (preNavValue === null) preNavValue = elements.genProblema.value;
                             currentFocus++;
                             addActive(options);
                         }
                     } else if (e.key === 'ArrowUp') {
                         e.preventDefault();
                         if (options && options.length > 0) {
+                            if (preNavValue === null) preNavValue = elements.genProblema.value;
                             currentFocus--;
                             addActive(options);
                         }
                     } else if (e.key === 'Enter') {
+                        preNavValue = null;
                         if (currentFocus > -1 && options && options[currentFocus]) {
                             e.preventDefault();
                             options[currentFocus].click();
@@ -1028,17 +1034,41 @@ ${contactLines}`;
                             problemaDropdown.classList.remove('open');
                         }
                     } else if (e.key === 'Escape') {
+                        if (preNavValue !== null) {
+                            elements.genProblema.value = preNavValue;
+                            preNavValue = null;
+                            renderGeneratorPreviews();
+                        }
                         if (problemaDropdown) problemaDropdown.classList.remove('open');
+                        currentFocus = -1;
+                    } else if (e.key === 'Tab') {
+                        preNavValue = null;
+                        if (problemaDropdown) problemaDropdown.classList.remove('open');
+                        currentFocus = -1;
                     }
                 });
 
+                elements.genProblema.addEventListener('blur', (e) => {
+                    if (e.relatedTarget && problemaWrapper && problemaWrapper.contains(e.relatedTarget)) return;
+                    preNavValue = null;
+                    if (problemaDropdown) problemaDropdown.classList.remove('open');
+                    currentFocus = -1;
+                });
+
                 function addActive(options) {
-                    if (!options) return false;
+                    if (!options || options.length === 0) return false;
                     for (let i = 0; i < options.length; i++) options[i].classList.remove('active');
                     if (currentFocus >= options.length) currentFocus = 0;
                     if (currentFocus < 0) currentFocus = options.length - 1;
-                    options[currentFocus].classList.add('active');
-                    options[currentFocus].scrollIntoView({ block: 'nearest' });
+                    const activeOption = options[currentFocus];
+                    activeOption.classList.add('active');
+                    activeOption.scrollIntoView({ block: 'nearest' });
+                    if (elements.genProblema) {
+                        const cleanVal = (activeOption.textContent || '').replace(/^(INT|TEL|IPTV|CABLE)\s*-\s*/i, '').trim();
+                        elements.genProblema.value = cleanVal;
+                        elements.genProblema.classList.remove('input-invalid');
+                        renderGeneratorPreviews();
+                    }
                 }
             }
 

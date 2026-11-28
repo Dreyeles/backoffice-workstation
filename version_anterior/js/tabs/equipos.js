@@ -353,57 +353,7 @@ window.BO_MODULES = window.BO_MODULES || {};
                         }
 
                         // Handle credentials
-                        if (result.clavesTechnician) {
-                            const now = new Date();
-                            const d = now.getDate();
-                            const m = now.getMonth() + 1;
-                            const y = now.getFullYear();
-                            const keyRes = getArrisKeyForDate(d, m, y, result.clavesTechnician);
-                            const todayKey = keyRes?.pass || 'Consultar tabla';
-                            const dateLabel = `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
-
-                            elements.eqCredentials.innerHTML = `
-                                <div style="display:flex; flex-direction:column; gap:0.45rem; font-family:inherit; text-align:left;">
-                                    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.25); padding:0.35rem 0.6rem; border-radius:6px; border:1px solid rgba(255,255,255,0.06);">
-                                        <span style="font-size:0.75rem; color:var(--text-muted); font-weight:600;">👤 Usuario:</span>
-                                        <div style="display:flex; align-items:center; gap:0.4rem;">
-                                            <code style="color:#ffffff; font-weight:700; font-size:0.85rem; font-family:monospace;">technician</code>
-                                            <button type="button" class="btn btn-xs btn-copy-card-user" style="padding:1px 6px; font-size:0.7rem; border-radius:3px; cursor:pointer;">📋 Copiar</button>
-                                        </div>
-                                    </div>
-                                    <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(16, 185, 129, 0.12); border:1px solid rgba(16, 185, 129, 0.35); padding:0.35rem 0.6rem; border-radius:6px;">
-                                        <span style="font-size:0.75rem; color:#34d399; font-weight:700;">🔑 Clave de Hoy (${dateLabel}):</span>
-                                        <div style="display:flex; align-items:center; gap:0.4rem;">
-                                            <code style="color:#22c55e; font-weight:800; font-size:0.95rem; font-family:monospace; letter-spacing:0.5px;">${escapeHtml(todayKey)}</code>
-                                            <button type="button" class="btn btn-xs btn-copy-card-pass" style="padding:2px 8px; font-size:0.72rem; font-weight:700; background:#10b981; color:#ffffff; border:none; border-radius:4px; box-shadow:0 1px 4px rgba(16,185,129,0.3); cursor:pointer;">📋 Copiar</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            `;
-                            elements.eqCredentials.style.display = 'block';
-
-                            const btnUser = elements.eqCredentials.querySelector('.btn-copy-card-user');
-                            if (btnUser) {
-                                btnUser.addEventListener('click', (ev) => {
-                                    ev.stopPropagation();
-                                    if (window.copyToClipboard) window.copyToClipboard('technician', 'Usuario technician copiado');
-                                });
-                            }
-                            const btnPass = elements.eqCredentials.querySelector('.btn-copy-card-pass');
-                            if (btnPass) {
-                                btnPass.addEventListener('click', (ev) => {
-                                    ev.stopPropagation();
-                                    if (window.copyToClipboard && todayKey && todayKey !== 'Consultar tabla') {
-                                        window.copyToClipboard(todayKey, `Clave de hoy (${todayKey}) copiada`);
-                                    }
-                                });
-                            }
-                        } else if (result.credenciales) {
-                            elements.eqCredentials.innerHTML = result.credenciales.replace(/\|/g, '<br>');
-                            elements.eqCredentials.style.display = 'block';
-                        } else {
-                            elements.eqCredentials.style.display = 'none';
-                        }
+                        renderEquipmentCredentials(result);
 
                         // Botón de Acceso a Claves Technician (ej. ARRIS TG3442A)
                         if (elements.eqActionsBox) {
@@ -962,6 +912,104 @@ window.BO_MODULES = window.BO_MODULES || {};
                     }
                 });
             }
+
+            function renderEquipmentCredentials(result) {
+                if (!result || !elements.eqCredentials) return;
+                if (result.clavesTechnician) {
+                    const now = new Date();
+                    const d = now.getDate();
+                    const m = now.getMonth() + 1;
+                    const y = now.getFullYear();
+                    const keyRes = getArrisKeyForDate(d, m, y, result.clavesTechnician);
+                    const todayKey = keyRes?.pass || 'Consultar tabla';
+                    const dateLabel = `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
+
+                    elements.eqCredentials.innerHTML = `
+                        <div style="display:flex; flex-direction:column; gap:0.45rem; font-family:inherit; text-align:left;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.25); padding:0.35rem 0.6rem; border-radius:6px; border:1px solid rgba(255,255,255,0.06);">
+                                <span style="font-size:0.75rem; color:var(--text-muted); font-weight:600;">👤 Usuario:</span>
+                                <div style="display:flex; align-items:center; gap:0.4rem;">
+                                    <code style="color:#ffffff; font-weight:700; font-size:0.85rem; font-family:monospace;">technician</code>
+                                    <button type="button" class="btn btn-xs btn-copy-card-user" style="padding:1px 6px; font-size:0.7rem; border-radius:3px; cursor:pointer;">📋 Copiar</button>
+                                </div>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(16, 185, 129, 0.12); border:1px solid rgba(16, 185, 129, 0.35); padding:0.35rem 0.6rem; border-radius:6px;">
+                                <span style="font-size:0.75rem; color:#34d399; font-weight:700;">🔑 Clave de Hoy (${dateLabel}):</span>
+                                <div style="display:flex; align-items:center; gap:0.4rem;">
+                                    <code style="color:#22c55e; font-weight:800; font-size:0.95rem; font-family:monospace; letter-spacing:0.5px;">${escapeHtml(todayKey)}</code>
+                                    <button type="button" class="btn btn-xs btn-copy-card-pass" style="padding:2px 8px; font-size:0.72rem; font-weight:700; background:#10b981; color:#ffffff; border:none; border-radius:4px; box-shadow:0 1px 4px rgba(16,185,129,0.3); cursor:pointer;">📋 Copiar</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    elements.eqCredentials.style.display = 'block';
+
+                    const btnUser = elements.eqCredentials.querySelector('.btn-copy-card-user');
+                    if (btnUser) {
+                        btnUser.addEventListener('click', (ev) => {
+                            ev.stopPropagation();
+                            if (window.copyToClipboard) window.copyToClipboard('technician', 'Usuario technician copiado');
+                        });
+                    }
+                    const btnPass = elements.eqCredentials.querySelector('.btn-copy-card-pass');
+                    if (btnPass) {
+                        btnPass.addEventListener('click', (ev) => {
+                            ev.stopPropagation();
+                            if (window.copyToClipboard && todayKey && todayKey !== 'Consultar tabla') {
+                                window.copyToClipboard(todayKey, `Clave de hoy (${todayKey}) copiada`);
+                            }
+                        });
+                    }
+                } else if (result.credenciales) {
+                    elements.eqCredentials.innerHTML = result.credenciales.replace(/\|/g, '<br>');
+                    elements.eqCredentials.style.display = 'block';
+                } else {
+                    elements.eqCredentials.style.display = 'none';
+                }
+            }
+
+            // Detector automático de cambio de día (sin recargar la página ni perder datos del formulario)
+            let lastCheckedDateStr = (() => {
+                const n = new Date();
+                return `${n.getDate()}/${n.getMonth() + 1}/${n.getFullYear()}`;
+            })();
+
+            function checkDayRollover() {
+                const now = new Date();
+                const d = now.getDate();
+                const m = now.getMonth() + 1;
+                const y = now.getFullYear();
+                const currentDateStr = `${d}/${m}/${y}`;
+                if (currentDateStr === lastCheckedDateStr) return;
+
+                lastCheckedDateStr = currentDateStr;
+                let updatedDailyKey = false;
+
+                if (currentSelectedEq && elements.eqResultContainer && elements.eqResultContainer.style.display !== 'none') {
+                    renderEquipmentCredentials(currentSelectedEq);
+                    if (currentSelectedEq.clavesTechnician) updatedDailyKey = true;
+                }
+
+                if (elements.arrisKeysModal && elements.arrisKeysModal.classList.contains('active')) {
+                    if (elements.arrisKeysDateInput) {
+                        elements.arrisKeysDateInput.value = `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                    }
+                    const techData = currentSelectedEq?.clavesTechnician || (typeof modelosData !== 'undefined' ? modelosData["TG3442"]?.clavesTechnician : null);
+                    updateArrisModalKey(d, m, y, techData);
+                    updatedDailyKey = true;
+                }
+
+                if (updatedDailyKey && window.showToast) {
+                    const formatted = `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
+                    window.showToast(`📅 Nuevo día (${formatted}) — Clave diaria actualizada`, 'info');
+                }
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) checkDayRollover();
+            });
+            window.addEventListener('focus', checkDayRollover);
+            setInterval(checkDayRollover, 30000);
 
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
