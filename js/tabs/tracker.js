@@ -12,12 +12,17 @@ window.BO_MODULES = window.BO_MODULES || {};
                 if (!elements.trackerTimeline) return;
                 elements.trackerTimeline.innerHTML = '';
 
-                if (elements.trackerCount) {
-                    elements.trackerCount.textContent = dailyCases.length;
-                }
+                const closedCount = dailyCases.filter(c => Boolean(c.closed)).length;
+                const managedCount = dailyCases.length - closedCount;
+
                 if (elements.navTrackerCount) {
-                    elements.navTrackerCount.textContent = dailyCases.length;
+                    elements.navTrackerCount.textContent = closedCount;
                 }
+
+                const closedEl = document.getElementById('trackerClosedCount');
+                const managedEl = document.getElementById('trackerManagedCount');
+                if (closedEl) closedEl.textContent = closedCount;
+                if (managedEl) managedEl.textContent = managedCount;
 
                 if (dailyCases.length === 0) {
                     elements.trackerTimeline.innerHTML = '<div style="color:var(--text-muted); font-size:0.9rem; padding: 1rem;">No hay casos registrados hoy.</div>';
@@ -59,19 +64,28 @@ window.BO_MODULES = window.BO_MODULES || {};
                     const cases = grouped[hour].sort((a, b) => b.timestamp - a.timestamp);
 
                     cases.forEach(c => {
+                        const isClosed = Boolean(c.closed);
                         const item = document.createElement('div');
-                        item.className = 'timeline-item';
-                        item.style.display = 'flex';
-                        item.style.justifyContent = 'space-between';
-                        item.style.alignItems = 'center';
+                        item.className = `timeline-item ${isClosed ? 'is-closed' : 'is-managed'}`;
+                        item.title = isClosed ? 'Clic para marcar como Gestionado' : 'Clic para marcar como Cerrado';
                         item.innerHTML = `
-                            <span>${c.caseCode}</span>
+                            <div style="display:flex; align-items:center; gap:0.6rem; min-width:0;">
+                                <span class="tracker-status-led" aria-hidden="true"></span>
+                                <span class="tracker-case-code">${c.caseCode}</span>
+                                <span class="tracker-status-badge">${isClosed ? 'Cerrado' : 'Gestionado'}</span>
+                            </div>
                             <div style="display:flex; align-items:center; gap:0.5rem;">
                                 <span class="timeline-item-time" style="font-size:0.8rem; color:var(--text-muted);">${c.time}</span>
                                 <button class="btn btn-sm del-case-btn" style="color:var(--danger); padding:0 0.4rem; border:none; background:transparent; font-size:0.8rem; cursor:pointer;" title="Eliminar caso">✕</button>
                             </div>
                         `;
-                        item.querySelector('.del-case-btn').addEventListener('click', () => {
+                        item.addEventListener('click', () => {
+                            c.closed = !c.closed;
+                            localStorage.setItem('bo_daily_tracker', JSON.stringify(dailyCases));
+                            renderTrackerTimeline();
+                        });
+                        item.querySelector('.del-case-btn').addEventListener('click', (e) => {
+                            e.stopPropagation();
                             dailyCases = dailyCases.filter(dc => dc.timestamp !== c.timestamp);
                             localStorage.setItem('bo_daily_tracker', JSON.stringify(dailyCases));
                             renderTrackerTimeline();
@@ -113,7 +127,8 @@ window.BO_MODULES = window.BO_MODULES || {};
                     caseCode: code.toUpperCase(),
                     hourStr: hourStr,
                     time: timeStr,
-                    timestamp: now.getTime()
+                    timestamp: now.getTime(),
+                    closed: false
                 });
 
                 localStorage.setItem('bo_daily_tracker', JSON.stringify(dailyCases));
